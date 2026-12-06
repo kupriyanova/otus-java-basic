@@ -1,8 +1,10 @@
 package ru.otus;
 
+
 public class Application {
 
     public static void main(String[] args) {
-        System.out.println("Hello world!");
+
+        new HttpServer(8189).start();
     }
 }
