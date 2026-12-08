@@ -7,12 +7,11 @@ import java.net.Socket;
 import java.util.Scanner;
 
 public class Client {
-    private Scanner scanner;
-    private Socket socket;
-    private DataOutputStream out;
-    private DataInputStream in;
-    private String host;
-    private int port;
+    private final Socket socket;
+    private final DataOutputStream out;
+    private final DataInputStream in;
+    private final String host;
+    private final int port;
 
     public Client(String host, int port) throws IOException {
         this.port = port;
@@ -20,7 +19,7 @@ public class Client {
         this.socket = new Socket(host, port);
         this.out = new DataOutputStream(socket.getOutputStream());
         this.in = new DataInputStream(socket.getInputStream());
-        this.scanner = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in);
 
         try {
             new Thread(() -> {
