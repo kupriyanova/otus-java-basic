@@ -1,17 +1,19 @@
 package ru.otus.server;
 
+import ru.otus.server.users.User;
+
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
 
 public class ClientHandler {
-    private Server server;
-    private Socket socket;
-    private DataInputStream in;
-    private DataOutputStream out;
+    private final Server server;
+    private final Socket socket;
+    private final DataInputStream in;
+    private final DataOutputStream out;
 
-    private String username;
+    private User user;
 
     public ClientHandler(Socket socket, Server server) throws IOException {
         this.server = server;
@@ -23,8 +25,7 @@ public class ClientHandler {
             try {
                 String userName = in.readUTF();
                 System.out.println("Client connected, port: " + socket.getPort() + " and userName: " + userName);
-                setUsername(userName);
-                sendMsg("Connected with username: " + username);
+                sendMsg("Connected with username: " + user);
 
                 while (true) {
                     String message = in.readUTF();
@@ -36,10 +37,10 @@ public class ClientHandler {
                             String[] s = message.split(" ", 3);
                             String clientName = s[1];
                             String msg = s[2];
-                            server.toUserMessage(username, clientName, msg);
+                            server.toUserMessage(user.getUsername(), clientName, msg);
                         }
                     } else {
-                        server.broadcastMessage(username, message);
+                        server.broadcastMessage(user.getUsername(), message);
                     }
                 }
             } catch (IOException e) {
@@ -58,12 +59,8 @@ public class ClientHandler {
         }
     }
 
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
+    public User getUser() {
+        return user;
     }
 
     public void disconnect() {
