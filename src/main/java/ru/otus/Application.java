@@ -2,7 +2,7 @@ package ru.otus;
 
 public class Application {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
 
         r1();
         r2();
@@ -18,9 +18,7 @@ public class Application {
     public static void r1() {
         double[] array = new double[100_000_000];
         long time = System.currentTimeMillis();
-        for (int i = 0; i < array.length; i++) {
-            array[i] = 1.14 * Math.cos(i) * Math.sin(i * 0.2) * Math.cos(i / 1.2);
-        }
+        fillRange(array, 0, array.length);
 
         System.out.println(System.currentTimeMillis() - time);
     }
@@ -30,31 +28,30 @@ public class Application {
     // Сделайте то же самое что и в реализации один, только чтобы массив заполняли 4 потока одновременно.
     // То есть первый поток заполняет первую четверть массива, второй - вторую и т.д.
     // И посмотрите насколько быстрее выполнится работа по сравнению с одним потоком.
-    public static void r2() {
+    public static void r2() throws InterruptedException {
         double[] array = new double[100_000_000];
         long time = System.currentTimeMillis();
-        new Thread(() -> {
-            for (int i = 0; i < array.length / 4; i++) {
-                array[i] = 1.14 * Math.cos(i) * Math.sin(i * 0.2) * Math.cos(i / 1.2);
-            }
-        }).start();
-        new Thread(() -> {
-            for (int i = array.length / 4; i < array.length / 2; i++) {
-                array[i] = 1.14 * Math.cos(i) * Math.sin(i * 0.2) * Math.cos(i / 1.2);
-            }
-        }).start();
-        new Thread(() -> {
-            for (int i = array.length / 2; i < array.length - array.length / 4; i++) {
-                array[i] = 1.14 * Math.cos(i) * Math.sin(i * 0.2) * Math.cos(i / 1.2);
-            }
-        }).start();
-        new Thread(() -> {
-            for (int i = array.length - array.length / 4; i < array.length; i++) {
-                array[i] = 1.14 * Math.cos(i) * Math.sin(i * 0.2) * Math.cos(i / 1.2);
-            }
-        }).start();
 
+        Thread t1 = new Thread(() -> fillRange(array, 0, array.length / 4));
+        t1.start();
+        Thread t2 =  new Thread(() -> fillRange(array,array.length / 4, array.length / 2));
+        t2.start();
+        Thread t3 = new Thread(() -> fillRange(array,array.length / 2, array.length - array.length / 4));
+        t3.start();
+        Thread t4 = new Thread(() -> fillRange(array,array.length - array.length / 4, array.length));
+        t4.start();
+
+        t1.join();
+        t2.join();
+        t3.join();
+        t4.join();
 
         System.out.println(System.currentTimeMillis() - time);
+    }
+
+    private static void fillRange(double[] array, int from, int to) {
+        for (int i = from; i < to; i++) {
+            array[i] = 1.14 * Math.cos(i) * Math.sin(i * 0.2) * Math.cos(i / 1.2);
+        }
     }
 }
